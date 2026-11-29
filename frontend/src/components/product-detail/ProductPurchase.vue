@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import QuantityInput from '@components/product-detail/QuantityInput.vue'
+import { formatPrice } from '@utils/formatPrice.mjs'
 
 const { pack } = defineProps({
   pack: { 
@@ -14,10 +15,6 @@ const emit = defineEmits(['add'])
 const quantity = ref(1)
 const soldOut = computed(() => pack.stock === 0)
 const totalPrice = computed(() => pack.price * quantity.value)
-
-function formatPrice(value) {
-  return new Intl.NumberFormat('hu-HU', { useGrouping: 'always' }).format(value)
-}
 
 watch(() => pack.id, () => {quantity.value = 1})
 </script>
