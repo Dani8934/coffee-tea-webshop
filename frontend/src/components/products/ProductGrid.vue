@@ -17,19 +17,25 @@ const emit = defineEmits(['reset']);
             Nem sikerült betölteni a termékeket. Próbáld újra később.
         </p>
 
-        <div v-else-if="products.length === 0" class="flex flex-col items-start gap-4 py-6">
-            <p class="text-muted-foreground">Nincs a keresésnek megfelelő termék.</p>
-            <button
-                type="button"
-                class="rounded-md bg-primary px-3 py-2 text-xs leading-4 font-medium text-primary-foreground"
-                @click="emit('reset')"
-            >
-                Szűrők törlése
-            </button>
-        </div>
+        <template v-else>
+            <p class="mb-4 text-sm text-muted-foreground lg:mb-6" aria-live="polite">
+                {{ products.length }} termék
+            </p>
 
-        <div v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-            <ProductCard v-for="product in products" :key="product.id" :product />
-        </div>
+            <div v-if="products.length === 0" class="flex flex-col items-start gap-4 pb-6">
+                <p class="text-muted-foreground">Nincs a keresésnek megfelelő termék.</p>
+                <button
+                    type="button"
+                    class="rounded-md bg-primary px-3 py-2 text-xs leading-4 font-medium text-primary-foreground"
+                    @click="emit('reset')"
+                >
+                    Szűrők törlése
+                </button>
+            </div>
+
+            <div v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+                <ProductCard v-for="product in products" :key="product.id" :product />
+            </div>
+        </template>
     </div>
 </template>
