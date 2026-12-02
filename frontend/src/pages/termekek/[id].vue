@@ -1,17 +1,21 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { api } from '@utils/http.mjs'
 import BaseLayout from '@layouts/BaseLayout.vue'
 import VariantSelector from '@components/product-detail/VariantSelector.vue'
 import ProductPurchase from '@components/product-detail/ProductPurchase.vue'
+import { useCartStore } from '@stores/CartStore.js'
 
 const route = useRoute()
+const cart = useCartStore()
 
 const product = ref(null)
 const loading = ref(true)
 const failed = ref(false)
 const selectedId = ref(null)
+const cartMessage = ref(null)
+let messageTimeout = null
 
 const packages = computed(() =>
   product.value ? [...product.value.packages].sort((a, b) => a.price - b.price) : []
@@ -31,10 +35,20 @@ async function loadProduct() {
 }
 
 function addToCart(quantity) {
-  console.log('Kosárba:', product.value.id, selectedId.value, quantity)
+  if (!product.value || !selectedPackage.value) return
+  const result = cart.addItem(product.value, selectedPackage.value, quantity)
+  cartMessage.value = result.ok
+    ? { ok: true, text: 'Hozzáadva a kosárhoz.' }
+    : { ok: false, text: result.message }
+
+  clearTimeout(messageTimeout)
+  messageTimeout = setTimeout(() => {
+    cartMessage.value = null
+  }, 3000)
 }
 
 onMounted(loadProduct)
+onBeforeUnmount(() => clearTimeout(messageTimeout))
 </script>
 
 <template>
@@ -93,6 +107,17 @@ onMounted(loadProduct)
           </div>
 
           <ProductPurchase :pack="selectedPackage" @add="addToCart" />
+          <p
+            v-if="cartMessage"
+            class="text-sm font-medium"
+            :class="cartMessage.ok ? 'text-tea' : 'text-destructive'"
+            role="status"
+          >
+            {{ cartMessage.text }}
+            <RouterLink v-if="cartMessage.ok" to="/kosar" class="underline underline-offset-4">
+              Kosár megtekintése
+            </RouterLink>
+          </p>
         </div>
       </section>
     </template>

@@ -69,4 +69,16 @@ export const useCartStore = defineStore('cart', () => {
     }
 
     return { items, count, subtotal, addItem, setQuantity, removeItem, clear }
+}, {
+    persist: {
+        afterHydrate(ctx) {
+            if (!Array.isArray(ctx.store.items)) {
+                ctx.store.items = [];
+                return;
+            }
+            ctx.store.items = ctx.store.items.filter(
+                (item) => item && item.package && item.product
+            );
+        }
+    }
 })

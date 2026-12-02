@@ -1,14 +1,18 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { Menu, X } from '@lucide/vue'
+import { useCartStore } from '@stores/CartStore.js'
 
-defineProps({
+const props = defineProps({
   cartCount: { 
     type: Number, 
-    default: 0 
+    default: null 
   }
 })
+
+const cart = useCartStore()
+const displayCartCount = computed(() => props.cartCount ?? cart.count)
 
 const title = import.meta.env.VITE_APP_NAME
 
@@ -67,7 +71,7 @@ watch(() => route.fullPath, () => (menuOpen.value = false))
           to="/kosar"
           class="inline-flex h-9 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground"
         >
-          Kosár ({{ cartCount }})
+          Kosár ({{ displayCartCount }})
         </RouterLink>
         <button
           type="button"

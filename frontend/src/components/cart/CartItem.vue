@@ -33,7 +33,7 @@ const lineTotal = computed(() => item.quantity * item.package.price)
           {{ item.product.name }}
         </h3>
         <p class="text-sm text-muted-foreground">
-          {{ item.product.category.name }} · {{ item.package.size }}
+          {{ item.product.category?.name }} · {{ item.package.size }}
         </p>
         <p class="font-semibold lg:hidden">{{ formatPrice(lineTotal) }} Ft</p>
         <button
