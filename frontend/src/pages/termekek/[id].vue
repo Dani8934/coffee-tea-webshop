@@ -71,7 +71,7 @@ onBeforeUnmount(() => clearTimeout(messageTimeout))
         </ol>
       </nav>
 
-      <section class="flex flex-col gap-6 px-5 pb-12 lg:flex-row lg:gap-16 lg:px-20 lg:pb-20">
+      <section class="flex flex-col gap-6 px-5 pb-12 lg:flex-row lg:items-start lg:gap-16 lg:px-20 lg:pb-20">
         <div
           class="aspect-[10/6] w-full overflow-hidden rounded-[10px] bg-muted lg:aspect-square lg:w-[600px] lg:shrink-0 lg:rounded-[14px]"
         >
