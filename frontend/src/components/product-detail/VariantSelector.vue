@@ -1,4 +1,6 @@
 <script setup>
+import { formatPrice } from '@utils/formatPrice.mjs'
+
 const selectedId = defineModel({ 
   type: Number, 
   required: true 
@@ -10,10 +12,6 @@ defineProps({
     required: true 
   }
 })
-
-function formatPrice(value) {
-  return new Intl.NumberFormat('hu-HU', { useGrouping: 'always' }).format(value)
-}
 </script>
 
 <template>

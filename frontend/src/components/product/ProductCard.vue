@@ -1,13 +1,12 @@
 <script setup>
+import { formatPrice } from '@utils/formatPrice.mjs'
+
 defineProps({
     product: { 
         type: Object, 
         required: true 
     }
 })
-
-const formatPrice = (value) =>
-  new Intl.NumberFormat('hu-HU', { useGrouping: 'always' }).format(value)
 </script>
 
 <template>
