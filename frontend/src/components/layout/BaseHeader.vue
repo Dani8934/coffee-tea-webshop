@@ -2,15 +2,18 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { Menu, X } from '@lucide/vue'
+import LogoutModal from '@components/auth/LogoutModal.vue'
+import { useAuthStore } from '@stores/AuthStore.js'
 import { useCartStore } from '@stores/CartStore.js'
 
 const props = defineProps({
-  cartCount: { 
-    type: Number, 
-    default: null 
+  cartCount: {
+    type: Number,
+    default: null
   }
 })
 
+const auth = useAuthStore()
 const cart = useCartStore()
 const displayCartCount = computed(() => props.cartCount ?? cart.count)
 
@@ -23,19 +26,20 @@ const links = [
   },
   { 
     label: 'Kávé', 
-    to: '/kave' 
+    to: '/termekek?category=szemes-kave&category=orolt-kave' 
   },
   { 
     label: 'Tea', 
-    to: '/tea' 
+    to: '/termekek?category=tea' 
   },
   { 
     label: 'Kiegészítők', 
-    to: '/kiegeszitok' 
+    to: '/termekek?category=kiegeszitok' 
   }
 ]
 
 const menuOpen = ref(false)
+const logoutOpen = ref(false)
 const route = useRoute()
 
 watch(() => route.fullPath, () => (menuOpen.value = false))
@@ -64,7 +68,21 @@ watch(() => route.fullPath, () => (menuOpen.value = false))
       </nav>
 
       <div class="flex items-center gap-2 lg:gap-6">
-        <RouterLink to="/bejelentkezes" class="hidden text-sm font-medium hover:underline underline-offset-4 lg:inline">
+        <template v-if="auth.isLoggedIn">
+          <span class="hidden text-sm font-medium lg:inline">{{ auth.user?.name }}</span>
+          <button
+            type="button"
+            class="hidden cursor-pointer text-sm font-medium hover:underline underline-offset-4 lg:inline"
+            @click="logoutOpen = true"
+          >
+            Kijelentkezés
+          </button>
+        </template>
+        <RouterLink
+          v-else
+          to="/bejelentkezes"
+          class="hidden text-sm font-medium hover:underline underline-offset-4 lg:inline"
+        >
           Bejelentkezés
         </RouterLink>
         <RouterLink
@@ -75,7 +93,7 @@ watch(() => route.fullPath, () => (menuOpen.value = false))
         </RouterLink>
         <button
           type="button"
-          class="inline-flex h-9 w-10 items-center justify-center rounded-lg lg:hidden"
+          class="inline-flex h-9 w-10 cursor-pointer items-center justify-center rounded-lg lg:hidden"
           :class="menuOpen ? 'bg-secondary' : ''"
           :aria-expanded="menuOpen"
           aria-controls="mobil-menu"
@@ -109,7 +127,16 @@ watch(() => route.fullPath, () => (menuOpen.value = false))
         >
           {{ link.label }}
         </RouterLink>
+        <button
+          v-if="auth.isLoggedIn"
+          type="button"
+          class="mt-5 flex h-12 w-full cursor-pointer items-center justify-center rounded-lg border border-primary text-sm font-semibold"
+          @click="menuOpen = false; logoutOpen = true"
+        >
+          Kijelentkezés
+        </button>
         <RouterLink
+          v-else
           to="/bejelentkezes"
           class="mt-5 flex h-12 items-center justify-center rounded-lg border border-primary text-sm font-semibold"
         >
@@ -117,5 +144,7 @@ watch(() => route.fullPath, () => (menuOpen.value = false))
         </RouterLink>
       </nav>
     </template>
+
+    <LogoutModal v-model="logoutOpen" />
   </header>
 </template>

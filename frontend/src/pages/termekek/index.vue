@@ -32,8 +32,9 @@ function filtersFromQuery(query) {
     }
 
     if (query.category) {
+        const slugs = Array.isArray(query.category) ? query.category : [query.category];
         const types = products.value
-            .filter(p => p.category?.slug === query.category)
+            .filter(p => slugs.includes(p.category?.slug))
             .map(p => p.type);
         next.type = [...new Set(types)];
     }
