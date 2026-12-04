@@ -1,18 +1,47 @@
 <script setup>
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
 import LoginForm from '@components/auth/LoginForm.vue'
 import RegisterModal from '@components/auth/RegisterModal.vue'
+import { useAuthStore } from '@stores/AuthStore.js'
 
 const title = import.meta.env.VITE_APP_NAME
-const registerOpen = ref(false)
+const router = useRouter()
+const auth = useAuthStore()
 
-function handleLogin(credentials) {
-  console.log('Bejelentkezés:', credentials)
+const registerOpen = ref(false)
+const loginSubmitting = ref(false)
+const loginError = ref('')
+const registerSubmitting = ref(false)
+const registerError = ref('')
+
+async function handleLogin(credentials) {
+  loginError.value = ''
+  loginSubmitting.value = true
+  try {
+    await auth.login(credentials)
+    router.push('/')
+  } catch {
+    loginError.value = 'Hibás email vagy jelszó.'
+  } finally {
+    loginSubmitting.value = false
+  }
 }
 
-function handleRegister(payload) {
-  console.log('Regisztráció:', payload)
-  registerOpen.value = false
+async function handleRegister(payload) {
+  registerError.value = ''
+  registerSubmitting.value = true
+  try {
+    await auth.register(payload)
+    registerOpen.value = false
+    router.push('/')
+  } catch (err) {
+    registerError.value = err.response?.status === 422
+      ? 'Ez az e-mail cím már foglalt.'
+      : 'Nem sikerült a regisztráció.'
+  } finally {
+    registerSubmitting.value = false
+  }
 }
 </script>
 
@@ -41,12 +70,19 @@ function handleRegister(payload) {
     <main class="flex flex-1 flex-col px-5 pt-8 pb-6 lg:items-center lg:justify-center lg:p-10">
       <LoginForm
         class="w-full lg:max-w-[400px]"
+        :submitting="loginSubmitting"
+        :server-error="loginError"
         @submit="handleLogin"
-        @open-register="registerOpen = true"
+        @open-register="registerError = ''; registerOpen = true"
       />
     </main>
 
-    <RegisterModal v-model="registerOpen" @submit="handleRegister" />
+    <RegisterModal
+      v-model="registerOpen"
+      :submitting="registerSubmitting"
+      :server-error="registerError"
+      @submit="handleRegister"
+    />
   </div>
 </template>
 

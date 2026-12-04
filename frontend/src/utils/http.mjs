@@ -1,3 +1,4 @@
+import { useAuthStore } from '@stores/AuthStore';
 import axios from 'axios'
 
 /**
@@ -12,4 +13,12 @@ export const api = axios.create({
         "Accept": "application/json",
         "Content-Type": "application/json" 
     }
+})
+
+api.interceptors.request.use((config) => {
+    const { token } = useAuthStore();
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
 })
