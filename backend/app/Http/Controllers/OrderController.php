@@ -3,17 +3,35 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreOrderRequest;
+use App\Http\Requests\UpdateOrderRequest;
 use App\Http\Resources\OrderResource;
 use App\Models\Order;
 use App\Models\ProductPackage;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class OrderController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $query = $request->user()->role === 'admin'
+            ? Order::query()
+            : $request->user()->orders();
+
+        return OrderResource::collection(
+            $query->with(['user', 'items.package.product'])->latest()->get()
+        );
+    }
+
+    public function show(Request $request, Order $order)
+    {
+        abort_if(
+            $request->user()->role !== 'admin' && $order->user_id !== $request->user()->id,
+            403
+        );
+
+        return new OrderResource($order->load(['user', 'items.package.product']));
     }
 
     public function store(StoreOrderRequest $request)
@@ -62,8 +80,10 @@ class OrderController extends Controller
         return new OrderResource($order->load(['user', 'items.package.product']));
     }
 
-    public function show(Order $order)
+    public function updateStatus(UpdateOrderRequest $request, Order $order)
     {
-        //
+        $order->update($request->validated());
+
+        return new OrderResource($order->load(['user', 'items.package.product']));
     }
 }
