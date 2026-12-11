@@ -69,6 +69,13 @@ watch(() => route.fullPath, () => (menuOpen.value = false))
 
       <div class="flex items-center gap-2 lg:gap-6">
         <template v-if="auth.isLoggedIn">
+          <RouterLink
+            v-if="auth.isAdmin"
+            to="/admin/termekek"
+            class="hidden text-sm font-medium hover:underline underline-offset-4 lg:inline"
+          >
+            Admin
+          </RouterLink>
           <span class="hidden text-sm font-medium lg:inline">{{ auth.user?.name }}</span>
           <button
             type="button"
@@ -126,6 +133,13 @@ watch(() => route.fullPath, () => (menuOpen.value = false))
           class="block border-b border-border py-3.5 font-display text-2xl font-medium tracking-tight"
         >
           {{ link.label }}
+        </RouterLink>
+        <RouterLink
+          v-if="auth.isAdmin"
+          to="/admin/termekek"
+          class="block border-b border-border py-3.5 font-display text-2xl font-medium tracking-tight"
+        >
+          Admin
         </RouterLink>
         <button
           v-if="auth.isLoggedIn"
