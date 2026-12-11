@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductPackageController;
 use Illuminate\Support\Facades\Route;
@@ -28,6 +29,15 @@ Route::apiResource('products.packages', ProductPackageController::class)
     ->shallow()
     ->only(['store', 'update', 'destroy'])
     ->whereNumber(['product', 'package'])
+    ->middleware(['auth:sanctum', 'admin']);
+
+Route::apiResource('orders', OrderController::class)
+    ->only(['index', 'show', 'store'])
+    ->whereNumber('order')
+    ->middleware('auth:sanctum');
+
+Route::put('/orders/{order}/status', [OrderController::class, 'updateStatus'])
+    ->whereNumber('order')
     ->middleware(['auth:sanctum', 'admin']);
 
 Route::post('/auth/register', [AuthController::class, 'register']);

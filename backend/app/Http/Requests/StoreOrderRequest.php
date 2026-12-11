@@ -12,7 +12,7 @@ class StoreOrderRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -23,7 +23,10 @@ class StoreOrderRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'shipping_address' => ['required', 'string', 'max:255'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.package_id' => ['required', 'integer', 'distinct', 'exists:product_packages,id'],
+            'items.*.quantity' => ['required', 'integer', 'min:1'],
         ];
     }
 }
