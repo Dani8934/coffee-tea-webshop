@@ -1,19 +1,23 @@
 <script setup>
 import { reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { Check, ShoppingCart } from '@lucide/vue'
 import BaseLayout from '@layouts/BaseLayout.vue'
 import CartItem from '@components/cart/CartItem.vue'
 import CartSummary from '@components/cart/CartSummary.vue'
+import { useAuthStore } from '@stores/AuthStore.js'
 import { useCartStore } from '@stores/CartStore.js'
 import { formatPrice } from '@utils/formatPrice.mjs'
 
+const router = useRouter()
+const auth = useAuthStore()
 const cart = useCartStore()
 
 const FREE_SHIPPING_FROM = 15000
 const SHIPPING_FEE = 1490
 
 const shipping = reactive({
-  name: '',
+  name: auth.user?.name ?? '',
   phone: '',
   zip: '',
   city: '',
@@ -48,6 +52,11 @@ function validate() {
 }
 
 function submitOrder() {
+  if (!auth.isLoggedIn) {
+    router.push('/bejelentkezes')
+    return
+  }
+
   if (cart.items.length === 0 || !validate()) return
 
   const shippingCost = cart.subtotal >= FREE_SHIPPING_FROM ? 0 : SHIPPING_FEE
@@ -129,6 +138,16 @@ const buttonSecondary =
 
       <div class="flex flex-col gap-4 px-5 pb-10 lg:flex-row lg:items-start lg:gap-10 lg:px-20 lg:pb-20">
         <div class="order-1 flex flex-col gap-4 lg:flex-1 lg:gap-6">
+          <div
+            v-if="!auth.isLoggedIn"
+            class="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-border bg-secondary px-5 py-4 text-sm"
+          >
+            <p class="font-medium">A rendelés leadásához be kell jelentkezned.</p>
+            <RouterLink to="/bejelentkezes" class="font-semibold underline underline-offset-4">
+              Bejelentkezés
+            </RouterLink>
+          </div>
+
           <div class="flex flex-col gap-5 rounded-[14px] bg-card p-5 lg:p-8">
             <h2 class="font-display text-2xl font-medium tracking-tight lg:text-[28px] lg:font-semibold">
               Kosártételek
