@@ -7,14 +7,12 @@ import CartItem from '@components/cart/CartItem.vue'
 import CartSummary from '@components/cart/CartSummary.vue'
 import { useAuthStore } from '@stores/AuthStore.js'
 import { useCartStore } from '@stores/CartStore.js'
+import { api } from '@utils/http.mjs'
 import { formatPrice } from '@utils/formatPrice.mjs'
 
 const router = useRouter()
 const auth = useAuthStore()
 const cart = useCartStore()
-
-const FREE_SHIPPING_FROM = 15000
-const SHIPPING_FEE = 1490
 
 const shipping = reactive({
   name: auth.user?.name ?? '',
@@ -32,6 +30,8 @@ const errors = reactive({
   street: ''
 })
 
+const submitting = ref(false)
+const orderError = ref('')
 const submittedOrder = ref(null)
 
 function clearError(field) {
@@ -51,7 +51,10 @@ function validate() {
   return !Object.values(errors).some(Boolean)
 }
 
-function submitOrder() {
+async function submitOrder() {
+  if (submitting.value) return
+  orderError.value = ''
+
   if (!auth.isLoggedIn) {
     router.push('/bejelentkezes')
     return
@@ -59,19 +62,42 @@ function submitOrder() {
 
   if (cart.items.length === 0 || !validate()) return
 
-  const shippingCost = cart.subtotal >= FREE_SHIPPING_FROM ? 0 : SHIPPING_FEE
-  submittedOrder.value = {
-    address: `${shipping.zip.trim()} ${shipping.city.trim()}, ${shipping.street.trim()}`,
-    count: cart.count,
-    total: cart.subtotal + shippingCost
-  }
+  submitting.value = true
+  try {
+    const address = `${shipping.name.trim()}, ${shipping.zip.trim()} ${shipping.city.trim()}, ${shipping.street.trim()}`
+    const payload = {
+      shipping_address: address,
+      items: cart.items.map((item) => ({
+        package_id: item.package.id,
+        quantity: item.quantity
+      }))
+    }
 
-  cart.clear()
-  shipping.name = ''
-  shipping.phone = ''
-  shipping.zip = ''
-  shipping.city = ''
-  shipping.street = ''
+    const response = await api.post('/api/orders', payload)
+    const order = response.data.data
+
+    submittedOrder.value = {
+      id: order.id,
+      address: order.shipping_address,
+      count: cart.count,
+      total: order.total_price
+    }
+
+    cart.clear()
+    shipping.name = auth.user?.name ?? ''
+    shipping.phone = ''
+    shipping.zip = ''
+    shipping.city = ''
+    shipping.street = ''
+  } catch (err) {
+    if (err.response?.status === 401) {
+      orderError.value = 'A munkameneted lejárt, kérjük jelentkezz be újra.'
+    } else {
+      orderError.value = err.response?.data?.message ?? 'Nem sikerült leadni a rendelést.'
+    }
+  } finally {
+    submitting.value = false
+  }
 }
 
 const buttonPrimary =
@@ -93,15 +119,15 @@ const buttonSecondary =
         Köszönjük a rendelésed!
       </h1>
       <p class="max-w-[460px] text-[17px] leading-[26px] text-muted-foreground">
-        Rendelésedet rögzítettük ({{ submittedOrder.count }} tétel,
+        A #{{ submittedOrder.id }} számú rendelésedet rögzítettük ({{ submittedOrder.count }} tétel,
         {{ formatPrice(submittedOrder.total) }} Ft). Szállítási cím: {{ submittedOrder.address }}.
       </p>
       <div class="flex w-full max-w-sm flex-col gap-3 sm:w-auto sm:max-w-none sm:flex-row sm:flex-wrap sm:justify-center">
-        <RouterLink to="/termekek" :class="buttonPrimary">
-          Termékek böngészése
+        <RouterLink to="/rendeleseim" :class="buttonPrimary">
+          Rendeléseim megtekintése
         </RouterLink>
-        <RouterLink to="/" :class="buttonSecondary">
-          Vissza a főoldalra
+        <RouterLink to="/termekek" :class="buttonSecondary">
+          Termékek böngészése
         </RouterLink>
       </div>
     </section>
@@ -147,6 +173,14 @@ const buttonSecondary =
               Bejelentkezés
             </RouterLink>
           </div>
+
+          <p
+            v-if="orderError"
+            class="rounded-[14px] border border-destructive/30 bg-destructive/10 px-5 py-4 text-sm font-medium text-destructive"
+            role="alert"
+          >
+            {{ orderError }}
+          </p>
 
           <div class="flex flex-col gap-5 rounded-[14px] bg-card p-5 lg:p-8">
             <h2 class="font-display text-2xl font-medium tracking-tight lg:text-[28px] lg:font-semibold">
@@ -247,6 +281,7 @@ const buttonSecondary =
           class="order-2 lg:w-105 lg:shrink-0"
           :subtotal="cart.subtotal"
           :count="cart.count"
+          :submitting="submitting"
           @checkout="submitOrder"
         />
       </div>
