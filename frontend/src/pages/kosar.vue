@@ -114,7 +114,7 @@ const buttonSecondary =
         <RouterLink to="/termekek" :class="buttonPrimary">
           Termékek böngészése
         </RouterLink>
-        <RouterLink to="/tea" :class="buttonSecondary">
+        <RouterLink to="/termekek?category=tea" :class="buttonSecondary">
           Teák megtekintése
         </RouterLink>
       </div>
