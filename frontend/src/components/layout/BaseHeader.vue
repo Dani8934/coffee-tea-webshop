@@ -76,6 +76,13 @@ watch(() => route.fullPath, () => (menuOpen.value = false))
           >
             Admin
           </RouterLink>
+          <RouterLink
+            to="/rendeleseim"
+            class="hidden text-sm font-medium hover:underline underline-offset-4 lg:inline"
+            active-class="underline"
+          >
+            Rendeléseim
+          </RouterLink>
           <span class="hidden text-sm font-medium lg:inline">{{ auth.user?.name }}</span>
           <button
             type="button"
@@ -140,6 +147,13 @@ watch(() => route.fullPath, () => (menuOpen.value = false))
           class="block border-b border-border py-3.5 font-display text-2xl font-medium tracking-tight"
         >
           Admin
+        </RouterLink>
+        <RouterLink
+          v-if="auth.isLoggedIn"
+          to="/rendeleseim"
+          class="block border-b border-border py-3.5 font-display text-2xl font-medium tracking-tight"
+        >
+          Rendeléseim
         </RouterLink>
         <button
           v-if="auth.isLoggedIn"
