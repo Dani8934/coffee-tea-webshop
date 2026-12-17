@@ -1,111 +1,130 @@
-# Kávé- és teabolt webshop
+# Aromakert – Kávé- és teabolt webshop
 
 ## 1. A projekt célja
 
 A projekt célja egy olyan webshop létrehozása, ahol a látogatók kávékat, teákat és kiegészítőket böngészhetnek, kosárba tehetik a kiválasztott termékeket, majd rendelést adhatnak le.
 
-A termékek kategóriákba vannak rendezve (szemes kávé, őrölt kávé, tea, kiegészítők), és származási ország szerint is szűrhetők. A legtöbb termék több kiszerelésben (például 250 g és 1 kg) érhető el.
+A termékek kategóriákba vannak rendezve (**Szemes kávé**, **Őrölt kávé**, **Tea**, **Kiegészítők**), és származási ország szerint is szűrhetők. A legtöbb termék több kiszerelésben (például `250 g` és `1 kg`) érhető el.
 
-A regisztrált felhasználók megtekinthetik a korábbi rendeléseiket, az adminisztrátorok pedig kezelhetik a termékkínálatot és a beérkezett rendeléseket.
+A regisztrált felhasználók megtekinthetik a korábbi rendeléseiket, az adminisztrátorok pedig kezelhetik a termékkínálatot (kiszerelésekkel együtt) és a beérkezett rendelések státuszát.
 
 ## 2. A webalkalmazás működése
 
-A webalkalmazás három részből áll: frontendből, backendből és relációs adatbázisból. A frontend HTTP kéréseken keresztül kommunikál a backenddel, az adatok JSON formátumban érkeznek meg az oldalakra.
+A webalkalmazás három részből áll: **Vue 3 SPA** frontendből, **Laravel 13 REST API** backendből és **MySQL** relációs adatbázisból. A frontend Axios segítségével kommunikál a backenddel, az adatok JSON formátumban érkeznek meg az oldalakra.
 
 A rendszer a következő műveleteket támogatja:
 
 - **GET** – termékek, kategóriák és rendelések lekérése
-- **POST** – regisztráció, bejelentkezés, rendelés leadása, új termék felvétele
-- **PUT** – termékek adatainak és rendelések státuszának módosítása
-- **DELETE** – termékek törlése
+- **POST** – regisztráció, bejelentkezés, kijelentkezés, rendelés leadása, új termék, kategória és kiszerelés felvétele
+- **PUT** – termékek, kategóriák, kiszerelések adatainak és rendelések státuszának módosítása
+- **DELETE** – termékek, kategóriák és kiszerelések törlése
 
 ### Szerepkörök
 
 | Szerepkör | Jogosultságok |
 |---|---|
-| Vendég | Termékek böngészése és szűrése, kosár használata |
-| Regisztrált felhasználó | Rendelés leadása, saját rendelések megtekintése |
-| Admin | Termékek és kiszerelések kezelése, rendelések státuszának módosítása |
+| Vendég | Termékek böngészése, szűrése és keresése, kosár használata |
+| Regisztrált felhasználó (`customer`) | Rendelés leadása, saját rendelések megtekintése, kijelentkezés |
+| Admin (`admin`) | Termékek, kategóriák és kiszerelések kezelése, összes rendelés megtekintése és státuszmódosítása |
 
-### Főbb API-végpontok
+### API-végpontok
 
 | Metódus | Végpont | Leírás | Hozzáférés |
 |---|---|---|---|
-| POST | `/api/auth/register` | Regisztráció | Vendég |
-| POST | `/api/auth/login` | Bejelentkezés | Vendég |
-| GET | `/api/products` | Termékek listázása (szűrés kategória és származás szerint, keresés) | Vendég |
+| POST | `/api/auth/register` | Regisztráció (token + felhasználó visszaadása) | Vendég |
+| POST | `/api/auth/login` | Bejelentkezés (token + felhasználó visszaadása) | Vendég |
+| POST | `/api/auth/logout` | Kijelentkezés (aktuális token visszavonása) | Bejelentkezett |
+| GET | `/api/categories` | Kategóriák listázása | Vendég |
+| GET | `/api/categories/:id` | Egy kategória lekérése | Vendég |
+| POST | `/api/categories` | Új kategória létrehozása | Admin |
+| PUT | `/api/categories/:id` | Kategória módosítása | Admin |
+| DELETE | `/api/categories/:id` | Kategória törlése | Admin |
+| GET | `/api/products` | Termékek listázása kategóriával és kiszerelésekkel | Vendég |
 | GET | `/api/products/:id` | Egy termék adatai a kiszerelésekkel együtt | Vendég |
-| GET | `/api/categories` | Kategóriák lekérése | Vendég |
 | POST | `/api/products` | Új termék felvétele | Admin |
 | PUT | `/api/products/:id` | Termék módosítása | Admin |
 | DELETE | `/api/products/:id` | Termék törlése | Admin |
-| POST | `/api/orders` | Rendelés leadása | Regisztrált felhasználó |
-| GET | `/api/orders` | Saját rendelések (adminnak az összes) | Regisztrált felhasználó / Admin |
+| POST | `/api/products/:id/packages` | Új kiszerelés hozzáadása termékhez | Admin |
+| PUT | `/api/packages/:id` | Kiszerelés árának, méretének vagy készletének módosítása | Admin |
+| DELETE | `/api/packages/:id` | Kiszerelés törlése | Admin |
+| GET | `/api/orders` | Saját rendelések (adminnak az összes rendelés) | Bejelentkezett / Admin |
+| GET | `/api/orders/:id` | Egy rendelés részletei (saját vagy admin) | Bejelentkezett / Admin |
+| POST | `/api/orders` | Rendelés leadása | Bejelentkezett |
 | PUT | `/api/orders/:id/status` | Rendelés státuszának módosítása | Admin |
 
 ## 3. Adatbázis
 
-Az adatbázis szerkezete az elkészített [adatbázisterv](https://dbdiagram.io/d/Kave_teabolt-6aeb16bdf1d298b573605365) alapján kerül kialakításra.
+Az adatbázis szerkezete az elkészített [adatbázisterv](https://dbdiagram.io/d/Kave_teabolt-6aeb16bdf1d298b573605365) alapján készült.
 
-Az adatbázis hat, egymással összekapcsolt táblából áll:
+A backend adatbázisa **6 üzleti táblából** (valamint a Laravel Sanctum `personal_access_tokens` táblájából) áll:
 
 | Tábla | Tartalma | Kapcsolatok |
 |---|---|---|
-| `users` | felhasználók adatai, hash-elt jelszó, szerepkör | 1:N `orders` |
-| `categories` | termékkategóriák | 1:N `products` |
-| `products` | termékek alapadatai (név, származás, régió, típus, részlet, leírás, kép) | N:1 `categories`, 1:N `product_packages` |
-| `product_packages` | kiszerelések (például 250 g, 1 kg) ára és készlete | N:1 `products`, 1:N `order_items` |
-| `orders` | rendelések fejléce (státusz, szállítási cím, szállítási díj, végösszeg) | N:1 `users`, 1:N `order_items` |
-| `order_items` | rendelés tételei (kiszerelés, darabszám, vásárláskori egységár) | N:1 `orders`, N:1 `product_packages` |
+| `users` | felhasználók adatai, hash-elt jelszó, szerepkör (`customer` / `admin`) | 1:N `orders` |
+| `categories` | termékkategóriák (`name`, `slug`) | 1:N `products` |
+| `products` | termékek alapadatai (`name`, `origin`, `region`, `type`, `detail`, `description`, `image`) | N:1 `categories`, 1:N `product_packages` |
+| `product_packages` | kiszerelések (`size`, `price`, `stock`) | N:1 `products`, 1:N `order_items` |
+| `orders` | rendelések fejléce (`status`, `shipping_cost`, `total_price`, `shipping_address`) | N:1 `users`, 1:N `order_items` |
+| `order_items` | rendelés tételei (`quantity`, `unit_price`) | N:1 `orders`, N:1 `product_packages` |
 
 Néhány tervezési döntés:
 
-- Az `order_items` tábla teremti meg az N:M kapcsolatot a rendelések és a kiszerelések között.
-- A vásárláskori egységár az `order_items` táblában külön eltárolásra kerül, így egy későbbi áremelés nem módosítja a korábbi rendeléseket.
-- A kiegészítőknek (például bögre) nincs származási országuk, ezért a `products.origin` mező üres lehet.
-- A származási ország fix listából választható, a régió, a részlet és a leírás megadása nem kötelező.
-- A jelszavak csak hash-elve kerülnek tárolásra.
+- Az `order_items` tábla teremti meg az N:M kapcsolatot a rendelések és a kiszerelések között (egyedi `(order_id, package_id)` indexszel).
+- A vásárláskori egységár (`unit_price`) az `order_items` táblában külön eltárolásra kerül, így egy későbbi áremelés nem módosítja a korábbi rendeléseket.
+- A kiegészítőknek (például bögre) nincs származási országuk, ezért a `products.origin` mező üres lehet; ugyanígy a `region`, `detail`, `description` és `image` mezők is opcionálisak.
+- A kosár tartalmát a frontend a böngészőben tárolja (`Pinia` + `localStorage`), ezért a futó backend nem használ külön `cart_items` táblát (a táblatervben opcionális bővítésként szerepel).
+- A jelszavak kizárólag hash-elve kerülnek tárolásra, a hitelesítési tokeneket a Sanctum `personal_access_tokens` táblája kezeli.
 
 ## 4. A webshop fő funkciói
 
 A program egyik fontos feladata, hogy a rendelési folyamat helyesen és biztonságosan működjön.
 
-- **Szűrés és keresés** – a termékek kategória és származási ország szerint szűrhetők, névre pedig kereshetők.
+- **Szűrés és keresés** – a termékek kategória és származási ország szerint szűrhetők, névre és származásra pedig kereshetők a frontend oldalon.
 - **Kiszerelések** – egy termékhez több kiszerelés tartozhat, amelyek árát és készletét a rendszer külön tartja nyilván.
-- **Kosár** – a vásárló kiválasztja a kiszerelést és a mennyiséget. A kosár tartalma a böngészőben tárolódik a rendelés leadásáig.
-- **Készletellenőrzés** – rendeléskor a rendszer ellenőrzi, hogy van-e elegendő készlet, és a sikeres rendelés után csökkenti azt. Ha nincs elég készlet, a program ezt jelzi a felhasználónak.
-- **Szállítási költség** – egy meghatározott összeg (például 15 000 Ft) felett a szállítás ingyenes, alatta a rendszer hozzáadja a szállítási díjat a végösszeghez.
-- **Árszámítás a szerveren** – a végösszeget a backend számolja ki a rendelés leadásakor, nem a frontendtől kapott adatok alapján.
-- **Rendelési státuszok** – a rendelés a `feldolgozás alatt` és `szállítás alatt` állapotokon halad végig, és `kézbesítve` lesz, vagy `lemondva` lehet. A státuszt az admin módosítja.
+- **Kosár** – a vásárló kiválasztja a kiszerelést és a mennyiséget. A kosár tartalma a böngészőben (`localStorage`, `CartStore`) tárolódik a rendelés leadásáig.
+- **Készletellenőrzés tranzakcióban** – rendeléskor a backend `DB::transaction`-ön belül, sorzárolással (`lockForUpdate()`) ellenőrzi a készletet, és a sikeres rendelés után csökkenti azt. Készlethiány esetén `422`-es választ és hibaüzenetet ad vissza.
+- **Szállítási költség** – `15 000 Ft` rendelési értéktől a szállítás ingyenes (`0 Ft`), ez alatt `1 490 Ft` szállítási díjat ad hozzá a rendszer a végösszeghez.
+- **Árszámítás a szerveren** – a tételek egységárát, a szállítási díjat és a végösszeget kizárólag a backend számolja ki az adatbázis aktuális árai alapján, nem a frontendtől kapott adatokból.
+- **Rendelési státuszok** – a rendelés a `feldolgozás alatt` → `szállítás alatt` → `kézbesítve` állapotokon halad végig, vagy `lemondva` állapotba állítható. A státuszt az admin módosítja.
 
 ## 5. A weboldal
 
-A weboldal felépítése és működése a készített [weboldalterv](https://www.figma.com/design/OymmKtXT0JU5Aq7YFH2gnw/Kave-Teabolt?t=zFqqrGb01lv5R0Gm-0) alapján kerül kialakításra.
+A weboldal felépítése és kinézete a készített [weboldalterv](https://www.figma.com/design/OymmKtXT0JU5Aq7YFH2gnw/Kave-Teabolt?t=zFqqrGb01lv5R0Gm-0) alapján készült.
 
-A felület célja, hogy a termékek egyszerűen és átláthatóan böngészhetők legyenek, a rendelés leadása pedig néhány lépésben megvalósítható legyen. A weboldal reszponzív: telefonon, tableten és asztali számítógépen egyaránt jól használható, a termékkártyák elrendezése a képernyő méretéhez igazodik.
+A felület célja, hogy a termékek egyszerűen és átláthatóan böngészhetők legyenek, a rendelés leadása pedig néhány lépésben megvalósítható legyen. A weboldal reszponzív: telefonon, tableten és asztali számítógépen egyaránt használható.
 
 Az oldalak:
 
-| Oldal | Leírás |
-|---|---|
-| Főoldal | Kiemelt termékek és kategóriák |
-| Termékek | Terméklista szűrőkkel és kereséssel |
-| Termékadatlap | Részletes leírás, kiszerelés kiválasztása, kosárba tétel |
-| Kosár és pénztár | Tételek módosítása, szállítási cím, összegzés, rendelés leadása |
-| Regisztráció / Bejelentkezés | Fiók létrehozása és belépés |
-| Rendeléseim | Korábbi rendelések és azok státusza |
-| Admin felület | Termékek, kiszerelések és rendelések kezelése |
+| Oldal | Útvonal | Leírás |
+|---|---|---|
+| Főoldal | `/` | Kiemelt termékek és kategóriák |
+| Termékek | `/termekek` | Terméklista kategória- és származásszűrővel, kereséssel |
+| Termékadatlap | `/termekek/:id` | Részletes leírás, kiszerelés kiválasztása, kosárba tétel |
+| Kosár és pénztár | `/kosar` | Tételek módosítása, szállítási cím, összegzés, rendelés leadása |
+| Bejelentkezés / Regisztráció | `/bejelentkezes` | Bejelentkezés és regisztráció |
+| Rendeléseim | `/rendeleseim` | Saját korábbi rendelések és azok státusza |
+| Admin – Termékek | `/admin/termekek` | Termékek és kiszerelések létrehozása, szerkesztése, törlése |
+| Admin – Rendelések | `/admin/rendelesek` | Összes rendelés megtekintése és státuszának módosítása |
 
 ## 6. Használt technológiák
 
-- **Frontend:** Vue (Vite), Tailwind CSS
-- **Backend:** Laravel (PHP), REST API JSON válaszokkal
-- **Adatbázis:** MySQL
-- **Hitelesítés:** bejelentkezés, hash-elt jelszavak, szerepkör alapú jogosultságkezelés
-- **Futtatás:** Docker Compose, `just` parancsok
+- **Frontend:** Vue 3 (Vite), Vue Router 5, Pinia 4 (`pinia-plugin-persistedstate`), Axios, Tailwind CSS v4, Lucide ikonok
+- **Backend:** Laravel 13 (PHP), Laravel Sanctum 4, REST API JSON válaszokkal
+- **Adatbázis:** MySQL 9
+- **Hitelesítés és jogosultság:** Sanctum Bearer token, hash-elt jelszavak, szerepkör alapú védelem (`EnsureUserIsAdmin` middleware, `AdminGuard`)
+- **Futtatás és dokumentáció:** Docker Compose, Traefik proxy (`vm1.test`), `just` parancsok, Docus 4 dokumentáció
 
-## 7. A projekt eredménye
+## 7. Indítás
 
-A projekt végére egy működő webshop készül, amelyben a felhasználók kávékat és teákat böngészhetnek, szűrhetnek, kosárba tehetnek és megrendelhetnek, az adminisztrátorok pedig kezelhetik a kínálatot és a rendeléseket.
+```bash
+git clone https://github.com/Dani8934/coffee-tea-webshop.git
+cd coffee-tea-webshop
+just init --seed
+```
 
-Az adatok összekapcsolt táblákból álló relációs adatbázisban tárolódnak, a frontend és a backend JSON alapú kommunikációt használ, a felület pedig minden eszközön használható.
+Elérhető felületek:
+- **Frontend:** `http://frontend.vm1.test`
+- **Backend API:** `http://backend.vm1.test`
+- **phpMyAdmin:** `http://pma.vm1.test`
+- **Dokumentáció:** `http://docs.vm1.test`
+- **Teszt admin fiók:** `admin@example.com` / `admin`
