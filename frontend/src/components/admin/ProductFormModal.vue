@@ -1,6 +1,7 @@
 <script setup>
 import { ref, watch } from 'vue'
 import { X } from '@lucide/vue'
+import { getProductImageUrl } from '@utils/imageUrl.mjs'
 
 const open = defineModel({ default: false })
 
@@ -32,9 +33,16 @@ const originOptions = ['Etiópia', 'Kolumbia', 'Brazília', 'Japán', 'India', '
 const form = ref({})
 const packages = ref([])
 const removedPackageIds = ref([])
+const imageFile = ref(null)
+const fileInput = ref(null)
+const imagePreview = ref('')
 
 function loadForm() {
     removedPackageIds.value = []
+    imageFile.value = null
+    if (fileInput.value) fileInput.value.value = ''
+    imagePreview.value = getProductImageUrl(props.product?.image)
+
     const empty = {
         name: '',
         category_id: props.categories[0]?.id ?? '',
@@ -42,8 +50,7 @@ function loadForm() {
         origin: '',
         region: '',
         detail: '',
-        description: '',
-        image: ''
+        description: ''
     }
     if (!props.product) {
         form.value = empty
@@ -78,9 +85,16 @@ function removePackage(index) {
     if (removed?.id) removedPackageIds.value.push(removed.id)
 }
 
+function onFileChange(event) {
+    const file = event.target.files?.[0] ?? null
+    imageFile.value = file
+    imagePreview.value = file ? URL.createObjectURL(file) : getProductImageUrl(props.product?.image)
+}
+
 function submit() {
     emit('submit', {
         product: { ...form.value, origin: form.value.origin || null },
+        imageFile: imageFile.value,
         packages: packages.value,
         removedPackageIds: removedPackageIds.value
     })
@@ -150,18 +164,31 @@ function submit() {
             </div>
 
             <div class="field">
-            <label for="prod-detail">Részletek (nem kötelező)</label>
-            <input id="prod-detail" v-model="form.detail" type="text" placeholder="világos pörkölés" />
+                <label for="prod-detail">Részletek (nem kötelező)</label>
+                <input id="prod-detail" v-model="form.detail" type="text" placeholder="világos pörkölés" />
             </div>
 
             <div class="field">
-            <label for="prod-desc">Leírás (nem kötelező)</label>
-            <textarea id="prod-desc" v-model="form.description" rows="3" placeholder="Rövid leírás a termékről..." />
+                <label for="prod-desc">Leírás (nem kötelező)</label>
+                <textarea id="prod-desc" v-model="form.description" rows="3" placeholder="Rövid leírás a termékről..." />
             </div>
 
             <div class="field">
-            <label for="prod-image">Termékkép fájlneve (nem kötelező)</label>
-            <input id="prod-image" v-model="form.image" type="text" placeholder="yirgacheffe.jpg" />
+                <label for="prod-image">Termékkép (nem kötelező, JPG/PNG/WebP, max. 2 MB)</label>
+                <input
+                    id="prod-image"
+                    class="cursor-pointer file:cursor-pointer"
+                    ref="fileInput"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    @change="onFileChange"
+                />
+                <img
+                    v-if="imagePreview"
+                    :src="imagePreview"
+                    alt="Termékkép előnézet"
+                    class="mt-2 h-28 w-28 rounded-lg border border-border object-cover"
+                />
             </div>
         </div>
 
