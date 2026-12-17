@@ -26,6 +26,7 @@ responsive-init: setup-volumes ensure-env
 backend-init: setup-volumes ensure-env
     @docker compose exec backend composer install --no-interaction --prefer-dist --no-progress
     @docker compose exec backend sh -c 'grep -qE "^APP_KEY=.+$" .env || php artisan key:generate'
+    @docker compose exec backend sh -c 'test -L public/storage || php artisan storage:link'
 
 run-migrations SEED="":
     @if [ -n "{{SEED}}" ]; then \
