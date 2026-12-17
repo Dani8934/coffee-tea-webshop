@@ -67,16 +67,25 @@ function openDelete(product) {
     deleteOpen.value = true
 }
 
-async function handleSave({ product, packages, removedPackageIds }) {
+async function handleSave({ product, imageFile, packages, removedPackageIds }) {
     formSubmitting.value = true
     formError.value = ''
     try {
+        const formData = new FormData()
+        for (const key of ['name', 'category_id', 'type', 'origin', 'region', 'detail', 'description']) {
+            formData.append(key, product[key] ?? '')
+        }
+        if (imageFile) formData.append('image', imageFile)
+
+        const config = { headers: { 'Content-Type': 'multipart/form-data' } }
         let savedId
+
         if (editingProduct.value) {
-            await api.put(`/api/products/${editingProduct.value.id}`, product)
+            formData.append('_method', 'PUT')
+            await api.post(`/api/products/${editingProduct.value.id}`, formData, config)
             savedId = editingProduct.value.id
         } else {
-            const response = await api.post('/api/products', product)
+            const response = await api.post('/api/products', formData, config)
             savedId = response.data.data.id
         }
 
@@ -98,20 +107,6 @@ async function handleSave({ product, packages, removedPackageIds }) {
         formError.value = err.response?.data?.message ?? 'Nem sikerült menteni a terméket.'
     } finally {
         formSubmitting.value = false
-    }
-}
-
-async function handleDelete() {
-    if (!deletingProduct.value) return
-    deleteLoading.value = true
-    try {
-        await api.delete(`/api/products/${deletingProduct.value.id}`)
-        deleteOpen.value = false
-        await fetchAll()
-    } catch {
-        error.value = 'Nem sikerült törölni a terméket (lehet, hogy tartozik hozzá rendelés).'
-    } finally {
-        deleteLoading.value = false
     }
 }
 

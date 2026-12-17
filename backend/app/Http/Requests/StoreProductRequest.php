@@ -30,7 +30,7 @@ class StoreProductRequest extends FormRequest
             'type' => ['required', 'string', 'max:255'],
             'detail' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
-            'image' => ['nullable', 'string', 'max:255'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
 }
