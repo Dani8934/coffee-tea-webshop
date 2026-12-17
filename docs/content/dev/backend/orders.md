@@ -1,6 +1,7 @@
-[Főoldal](../index.md)
-
-# Rendelések (Backend)
+---
+title: Rendelések
+description: Order modell, tranzakciós készletkezelés (lockForUpdate) és státuszváltás.
+---
 
 A rendeléskezelés logikája az alábbi fájlokban található:
 * `backend/app/Models/Order.php` és `OrderItem.php`

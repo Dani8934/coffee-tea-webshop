@@ -1,6 +1,7 @@
-[Főoldal](../index.md)
-
-# Oldalak és útvonalvédelem (Frontend)
+---
+title: Oldalak és route guard
+description: AdminGuard és a főbb Vue 3 oldalak felépítése.
+---
 
 A frontend fájlalapú routingot használ (`vue-router/vite`), a `frontend/src/pages/` mappában lévő `.vue` fájlokból automatikusan létrejönnek az útvonalak.
 

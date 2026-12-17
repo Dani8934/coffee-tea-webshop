@@ -1,6 +1,7 @@
-[Főoldal](../index.md)
-
-# Adatbázis és seederek
+---
+title: Adatbázis
+description: Táblák, kapcsolatok (ER-diagram), DBML séma és seederek.
+---
 
 Az adatbázis MySQL 9 szerveren fut, a táblákat Laravel migrációk (`backend/database/migrations/`) hozzák létre, a mintaadatokat pedig a `DatabaseSeeder.php` tölti fel.
 

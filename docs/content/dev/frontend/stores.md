@@ -1,6 +1,7 @@
-[Főoldal](../index.md)
-
-# HTTP kliens és Pinia Store-ok (Frontend)
+---
+title: HTTP kliens és Store-ok
+description: Axios interceptor (http.mjs), AuthStore és CartStore.
+---
 
 A frontend adatkommunikációjáért és globális állapotáért három kulcsfájl felel:
 * `frontend/src/utils/http.mjs`

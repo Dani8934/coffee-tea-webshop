@@ -1,6 +1,7 @@
-[Főoldal](../index.md)
-
-# Hitelesítés és jogosultság (Backend)
+---
+title: Hitelesítés
+description: Laravel Sanctum tokenek, AuthController, EnsureUserIsAdmin middleware és validáció.
+---
 
 A hitelesítést a **Laravel Sanctum** token alapú rendszere végzi. Az érintett fájlok:
 * `backend/app/Http/Controllers/AuthController.php`

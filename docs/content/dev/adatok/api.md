@@ -1,6 +1,7 @@
-[Főoldal](../index.md)
-
-# REST API végpontok
+---
+title: API végpontok
+description: Összes REST API végpont, jogosultságok és JSON példák.
+---
 
 Alap URL: `http://backend.vm1.test/api`  
 Minden kérés JSON választ ad vissza (`Accept: application/json`). A védett végpontokhoz `Authorization: Bearer <token>` fejléc szükséges.

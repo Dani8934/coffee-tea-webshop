@@ -1,6 +1,7 @@
-[Főoldal](../index.md)
-
-# Termékek, kategóriák és útvonalak (Backend)
+---
+title: Termékek és útvonalak
+description: routes/api.php, ProductController, ProductPackageController és CategoryController.
+---
 
 Érintett fájlok:
 * `backend/routes/api.php`

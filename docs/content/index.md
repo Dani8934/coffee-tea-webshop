@@ -1,6 +1,22 @@
-# Aromakert – Dokumentáció
+---
+title: Aromakert – Dokumentáció
+description: Az Aromakert kávé- és teabolt webshop fejlesztői és felhasználói dokumentációja.
+---
 
-Az **Aromakert** kávé- és teabolt webshop teljes dokumentációja.
-
-- [Fejlesztői dokumentáció](/dev/bevezeto) – indítás, adatbázis, API végpontok, backend és frontend kód működése
-- [Felhasználói dokumentáció](/user/bevezeto) – vásárlói és adminisztrátori használati útmutató
+::u-page-hero
+---
+title: Aromakert – Dokumentáció
+description: Kávé- és teabolt webshop teljes fejlesztői és felhasználói dokumentációja.
+links:
+  - label: Fejlesztői dokumentáció
+    to: /dev/bevezeto
+    size: xl
+    icon: i-lucide-code
+  - label: Felhasználói dokumentáció
+    to: /user/bevezeto
+    size: xl
+    color: neutral
+    variant: subtle
+    icon: i-lucide-user
+---
+::
