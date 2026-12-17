@@ -10,6 +10,10 @@ const { subtotal } = defineProps({
   count: {
     type: Number,
     required: true
+  },
+  submitting: {
+    type: Boolean,
+    default: false
   }
 })
 
@@ -53,10 +57,11 @@ const missingForFreeShipping = computed(() => FREE_SHIPPING_FROM - subtotal)
 
     <button
       type="button"
-      class="inline-flex cursor-pointer items-center justify-center rounded-lg bg-primary px-7 py-4 text-[15px] font-semibold text-primary-foreground"
+      class="inline-flex cursor-pointer items-center justify-center rounded-lg bg-primary px-7 py-4 text-[15px] font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
+      :disabled="submitting"
       @click="$emit('checkout')"
     >
-      Rendelés leadása
+      {{ submitting ? 'Rendelés küldése…' : 'Rendelés leadása' }}
     </button>
   </aside>
 </template>
