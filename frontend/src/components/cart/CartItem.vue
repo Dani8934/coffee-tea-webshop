@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { Minus, Plus } from '@lucide/vue'
 import { formatPrice } from '@utils/formatPrice.mjs'
+import { getProductImageUrl } from '@utils/imageUrl.mjs';
 
 const { item } = defineProps({
   item: {
@@ -21,7 +22,7 @@ const lineTotal = computed(() => item.quantity * item.package.price)
       <div class="size-18 shrink-0 overflow-hidden rounded-lg bg-secondary lg:size-24">
         <img
           v-if="item.product.image"
-          :src="`/images/products/${item.product.image}`"
+          :src="getProductImageUrl(item.product.image)"
           :alt="item.product.name"
           loading="lazy"
           class="size-full object-cover"

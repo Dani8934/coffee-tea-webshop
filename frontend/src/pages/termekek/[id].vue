@@ -6,6 +6,7 @@ import BaseLayout from '@layouts/BaseLayout.vue'
 import VariantSelector from '@components/product-detail/VariantSelector.vue'
 import ProductPurchase from '@components/product-detail/ProductPurchase.vue'
 import { useCartStore } from '@stores/CartStore.js'
+import { getProductImageUrl } from '@utils/imageUrl.mjs'
 
 const route = useRoute()
 const cart = useCartStore()
@@ -77,7 +78,7 @@ onBeforeUnmount(() => clearTimeout(messageTimeout))
         >
           <img
             v-if="product.image"
-            :src="`/images/products/${product.image}`"
+            :src="getProductImageUrl(product.image)"
             :alt="product.name"
             class="size-full object-cover"
           />

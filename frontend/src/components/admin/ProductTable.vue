@@ -1,5 +1,6 @@
 <script setup>
 import { formatPrice } from '@utils/formatPrice.mjs'
+import { getProductImageUrl } from '@utils/imageUrl.mjs'
 
 defineProps({
     products: {
@@ -41,7 +42,7 @@ function originText(product) {
                 <div class="size-12 shrink-0 overflow-hidden rounded-lg bg-secondary">
                     <img
                     v-if="product.image"
-                    :src="`/images/products/${product.image}`"
+                    :src="getProductImageUrl(product.image)"
                     :alt="product.name"
                     loading="lazy"
                     class="size-full object-cover"
